@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Extensions.Configuration;
 
 namespace CourseReg.Tests.Integration;
 
@@ -9,12 +8,11 @@ public class ApiFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
-        builder.ConfigureAppConfiguration((_, config) =>
-        {
-            config.AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["ConnectionStrings:DefaultConnection"] = ""
-            });
-        });
+        builder.UseSetting("ConnectionStrings:DefaultConnection", "");
+        builder.UseSetting("JwtSettings:Secret", "test-jwt-secret-key-at-least-32-bytes-long-123456");
+        builder.UseSetting("JwtSettings:Issuer", "CourseReg");
+        builder.UseSetting("JwtSettings:Audience", "CourseReg");
+        builder.UseSetting("JwtSettings:ExpiryMinutes", "60");
+        builder.UseSetting("JwtSettings:RefreshTokenDays", "7");
     }
 }
