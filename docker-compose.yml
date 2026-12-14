@@ -10,6 +10,9 @@ services:
         required: false
     environment:
       ConnectionStrings__DefaultConnection: "Host=postgres;Database=coursereg;Username=postgres;Password=${DB_PASSWORD:-postgres}"
+      JwtSettings__Secret: "${JwtSettings__Secret:-coursereg-dev-secret-key-change-in-production-32bytes!}"
+      JwtSettings__Issuer: "CourseReg"
+      JwtSettings__Audience: "CourseReg"
     depends_on:
       postgres:
         condition: service_healthy

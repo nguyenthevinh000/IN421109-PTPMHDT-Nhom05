@@ -14,6 +14,7 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
         var (statusCode, title, detail) = exception switch
         {
             DomainException => (StatusCodes.Status400BadRequest, "Domain rule violation", exception.Message),
+            UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Unauthorized", exception.Message),
             KeyNotFoundException => (StatusCodes.Status404NotFound, "Resource not found", exception.Message),
             _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred", "An internal error occurred. Please try again later.")
         };
