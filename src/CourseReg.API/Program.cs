@@ -1,5 +1,6 @@
 using System.Text;
 using CourseReg.API.Middleware;
+using CourseReg.API.Security;
 using CourseReg.Infrastructure;
 using CourseReg.Infrastructure.Auth;
 using CourseReg.Infrastructure.Persistence;
@@ -67,11 +68,12 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             RoleClaimType = "role"
         };
     });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(Policies.Configure);
 
 var app = builder.Build();
 
 await DatabaseInitializer.InitializeAsync(app.Services);
+await DbSeeder.SeedAsync(app.Services);
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
