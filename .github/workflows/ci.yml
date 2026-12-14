@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore CourseReg.sln
+
+      - name: Build
+        run: dotnet build CourseReg.sln --no-restore -c Release
+
+      - name: Test with Coverage
+        run: >-
+          dotnet test CourseReg.sln --no-build -c Release
+          --settings coverage.runsettings
+          --collect:"XPlat Code Coverage"
+          --results-directory ./coverage
+
+      - name: Upload Coverage Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: '**/coverage.cobertura.xml'
+
+  docker-build:
+    needs: build-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker Image
+        run: docker build -f src/CourseReg.API/Dockerfile -t coursereg-api:ci .
