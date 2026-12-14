@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+**/.idea/
+**/.vs/
+**/TestResults/
+coverage/
+.git/
+.env
+docs/
+WebApplication1/
