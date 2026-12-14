@@ -44,9 +44,11 @@ dotnet run --project src/CourseReg.API
 dotnet test CourseReg.sln --settings coverage.runsettings --collect:"XPlat Code Coverage" --results-directory ./coverage
 ```
 
-## Tài khoản mẫu (cập nhật sau khi hoàn thành Issue seed dữ liệu)
-- **Admin:** *(cập nhật ở Issue #3)*
-- **Student:** *(cập nhật ở Issue #3)*
+## Tài khoản mẫu (tự động seed khi khởi động)
+| Vai trò | Email | Mật khẩu | Ghi chú |
+|---|---|---|---|
+| **Admin** | `admin@dthu.edu.vn` | `Admin@12345` | Toàn quyền (Phòng Đào tạo) |
+| **Student** | `0024417794@student.dthu.edu.vn` | `Student@123` | Nguyễn Thế Vinh (và 9 sinh viên mẫu khác cùng mật khẩu `Student@123`) |
 
 ## Quy trình làm việc nhóm
 Xem hướng dẫn chi tiết tại [CONTRIBUTING.md](CONTRIBUTING.md).

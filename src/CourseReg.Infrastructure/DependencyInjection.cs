@@ -1,4 +1,5 @@
 using CourseReg.Application.Auth;
+using CourseReg.Application.Students;
 using CourseReg.Infrastructure.Auth;
 using CourseReg.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -16,11 +17,12 @@ public static class DependencyInjection
         IConfiguration configuration)
     {
         var connectionString = configuration.GetConnectionString("DefaultConnection");
+        var inMemoryName = configuration["InMemoryDatabaseName"] ?? "coursereg";
 
         services.AddDbContext<CourseRegDbContext>(options =>
         {
             if (string.IsNullOrWhiteSpace(connectionString))
-                options.UseInMemoryDatabase("coursereg");
+                options.UseInMemoryDatabase(inMemoryName);
             else
                 options.UseNpgsql(connectionString);
         });
@@ -40,9 +42,13 @@ public static class DependencyInjection
 
         services.AddScoped<IUserAccountStore, UserAccountStore>();
         services.AddScoped<IRefreshTokenStore, RefreshTokenStore>();
+        services.AddScoped<IStudentStore, StudentStore>();
         services.AddScoped<RegisterCommandHandler>();
         services.AddScoped<LoginCommandHandler>();
         services.AddScoped<RefreshCommandHandler>();
+        services.AddScoped<GetStudentsQueryHandler>();
+        services.AddScoped<GetStudentByIdQueryHandler>();
+        services.AddScoped<CreateStudentCommandHandler>();
 
         return services;
     }
