@@ -13,6 +13,7 @@ public class CourseRegDbContext(DbContextOptions<CourseRegDbContext> options)
     public DbSet<CourseSection> CourseSections => Set<CourseSection>();
     public DbSet<Enrollment> Enrollments => Set<Enrollment>();
     public DbSet<CompletedCourse> CompletedCourses => Set<CompletedCourse>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
