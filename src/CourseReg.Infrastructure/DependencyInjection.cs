@@ -1,7 +1,9 @@
 using CourseReg.Application.Auth;
+using CourseReg.Application.Stats;
 using CourseReg.Application.Students;
 using CourseReg.Infrastructure.Auth;
 using CourseReg.Infrastructure.Persistence;
+using CourseReg.Infrastructure.Stats;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -43,12 +45,15 @@ public static class DependencyInjection
         services.AddScoped<IUserAccountStore, UserAccountStore>();
         services.AddScoped<IRefreshTokenStore, RefreshTokenStore>();
         services.AddScoped<IStudentStore, StudentStore>();
+        services.AddScoped<IEnrollmentStatsStore, EnrollmentStatsStore>();
         services.AddScoped<RegisterCommandHandler>();
         services.AddScoped<LoginCommandHandler>();
         services.AddScoped<RefreshCommandHandler>();
         services.AddScoped<GetStudentsQueryHandler>();
         services.AddScoped<GetStudentByIdQueryHandler>();
         services.AddScoped<CreateStudentCommandHandler>();
+        services.AddScoped<GetSectionStatsQueryHandler>();
+        services.AddScoped<GetCourseStatsQueryHandler>();
 
         return services;
     }
