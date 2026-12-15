@@ -21,6 +21,7 @@ public class GlobalExceptionHandlerTests
 
         handled.Should().BeTrue();
         context.Response.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+        context.Response.ContentType.Should().Be("application/problem+json");
         var problem = await ReadProblemAsync(context);
         problem.Status.Should().Be(400);
         problem.Detail.Should().Be("Schedule conflict detected.");
