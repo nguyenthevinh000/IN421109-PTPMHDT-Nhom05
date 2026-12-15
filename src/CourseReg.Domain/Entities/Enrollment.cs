@@ -28,4 +28,12 @@ public class Enrollment
             CreatedAt = now
         };
     }
+
+    public void Cancel(DateTime now)
+    {
+        if (Status == EnrollmentStatus.Cancelled)
+            throw new DomainException("Enrollment is already cancelled.");
+
+        Status = EnrollmentStatus.Cancelled;
+    }
 }

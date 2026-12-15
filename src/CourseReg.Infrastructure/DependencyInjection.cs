@@ -1,7 +1,11 @@
 using CourseReg.Application.Auth;
+using CourseReg.Application.Enrollments;
 using CourseReg.Application.Students;
+using CourseReg.Domain.Repositories;
+using CourseReg.Domain.Rules;
 using CourseReg.Infrastructure.Auth;
 using CourseReg.Infrastructure.Persistence;
+using CourseReg.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -43,12 +47,23 @@ public static class DependencyInjection
         services.AddScoped<IUserAccountStore, UserAccountStore>();
         services.AddScoped<IRefreshTokenStore, RefreshTokenStore>();
         services.AddScoped<IStudentStore, StudentStore>();
+        services.AddScoped<IEnrollmentRepository, EnrollmentRepository>();
+        services.AddSingleton<IEnrollmentRule, RegistrationPeriodOpenRule>();
+        services.AddSingleton<IEnrollmentRule, SectionCapacityRule>();
+        services.AddSingleton<IEnrollmentRule, ScheduleConflictRule>();
+        services.AddSingleton<IEnrollmentRule, PrerequisiteRule>();
+        services.AddSingleton<IEnrollmentRule, DuplicateCourseRule>();
+        services.AddSingleton(TimeProvider.System);
         services.AddScoped<RegisterCommandHandler>();
         services.AddScoped<LoginCommandHandler>();
         services.AddScoped<RefreshCommandHandler>();
         services.AddScoped<GetStudentsQueryHandler>();
         services.AddScoped<GetStudentByIdQueryHandler>();
         services.AddScoped<CreateStudentCommandHandler>();
+        services.AddScoped<EnrollCommandHandler>();
+        services.AddScoped<CancelEnrollmentCommandHandler>();
+        services.AddScoped<GetMyEnrollmentsQueryHandler>();
+        services.AddScoped<GetSectionEnrollmentsQueryHandler>();
 
         return services;
     }
