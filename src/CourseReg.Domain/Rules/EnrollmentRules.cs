@@ -48,7 +48,7 @@ public class ScheduleConflictRule : IEnrollmentRule
 
 public class PrerequisiteRule : IEnrollmentRule
 {
-    public const decimal MinimumPassingScore = 4.0m;
+    public const decimal MinimumPassingScore = PrerequisiteChecker.MinimumPassingScore;
 
     public void Validate(EnrollmentRuleContext context)
     {

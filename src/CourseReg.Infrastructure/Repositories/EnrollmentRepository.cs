@@ -1,5 +1,6 @@
 using CourseReg.Domain.Entities;
 using CourseReg.Domain.Repositories;
+using CourseReg.Domain.Rules;
 using CourseReg.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -45,34 +46,27 @@ public class EnrollmentRepository(CourseRegDbContext dbContext) : IEnrollmentRep
             .Where(x => enrolledSectionIds.Contains(x.Id))
             .ToListAsync(ct);
 
-        return existingSections.Any(existing =>
-            target.Slots.Any(targetSlot =>
-                existing.Slots.Any(existingSlot =>
-                    targetSlot.DayOfWeek == existingSlot.DayOfWeek
-                    && targetSlot.StartPeriod <= existingSlot.EndPeriod
-                    && existingSlot.StartPeriod <= targetSlot.EndPeriod)));
+        return ScheduleConflictChecker.HasConflict(target, existingSections);
     }
 
     public async Task<bool> ArePrerequisitesMetAsync(Guid studentId, Guid courseId, CancellationToken ct = default)
     {
-        var prerequisites = await dbContext.Courses
-            .Where(x => x.Id == courseId)
-            .SelectMany(x => x.Prerequisites)
-            .Select(x => x.PrerequisiteCourseId)
-            .ToListAsync(ct);
+        var course = await dbContext.Courses
+            .Include(x => x.Prerequisites)
+            .FirstOrDefaultAsync(x => x.Id == courseId, ct);
 
-        if (prerequisites.Count == 0)
+        if (course is null || course.Prerequisites.Count == 0)
             return true;
 
-        var passingCourseIds = await dbContext.CompletedCourses
-            .Where(x => x.StudentId == studentId
-                && x.Score >= 4.0m
-                && prerequisites.Contains(x.CourseId))
-            .Select(x => x.CourseId)
-            .Distinct()
+        var prerequisiteIds = course.Prerequisites
+            .Select(x => x.PrerequisiteCourseId)
+            .ToList();
+
+        var completedCourses = await dbContext.CompletedCourses
+            .Where(x => x.StudentId == studentId && prerequisiteIds.Contains(x.CourseId))
             .ToListAsync(ct);
 
-        return prerequisites.All(passingCourseIds.Contains);
+        return PrerequisiteChecker.AreMet(course, completedCourses);
     }
 
     public Task<bool> IsAlreadyRegisteredForCourseAsync(Guid studentId, Guid courseId, Guid periodId, CancellationToken ct = default)
@@ -88,6 +82,10 @@ public class EnrollmentRepository(CourseRegDbContext dbContext) : IEnrollmentRep
 
     public Task<Enrollment?> GetByIdAsync(Guid enrollmentId, CancellationToken ct = default)
         => dbContext.Enrollments.FirstOrDefaultAsync(x => x.Id == enrollmentId, ct);
+
+    public Task<Enrollment?> GetByStudentAndSectionAsync(Guid studentId, Guid sectionId, CancellationToken ct = default)
+        => dbContext.Enrollments.FirstOrDefaultAsync(
+            x => x.StudentId == studentId && x.CourseSectionId == sectionId, ct);
 
     public async Task<IReadOnlyList<Enrollment>> GetByStudentAsync(Guid studentId, CancellationToken ct = default)
         => await dbContext.Enrollments

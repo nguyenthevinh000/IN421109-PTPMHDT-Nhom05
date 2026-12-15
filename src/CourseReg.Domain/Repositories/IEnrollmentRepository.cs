@@ -12,6 +12,7 @@ public interface IEnrollmentRepository
     Task<bool> ArePrerequisitesMetAsync(Guid studentId, Guid courseId, CancellationToken ct = default);
     Task<bool> IsAlreadyRegisteredForCourseAsync(Guid studentId, Guid courseId, Guid periodId, CancellationToken ct = default);
     Task<Enrollment?> GetByIdAsync(Guid enrollmentId, CancellationToken ct = default);
+    Task<Enrollment?> GetByStudentAndSectionAsync(Guid studentId, Guid sectionId, CancellationToken ct = default);
     Task<IReadOnlyList<Enrollment>> GetByStudentAsync(Guid studentId, CancellationToken ct = default);
     Task<IReadOnlyList<Enrollment>> GetBySectionAsync(Guid sectionId, CancellationToken ct = default);
     Task AddAsync(Enrollment enrollment, CancellationToken ct = default);

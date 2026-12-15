@@ -42,8 +42,19 @@ public class EnrollCommandHandler(
         foreach (var rule in rules)
             rule.Validate(context);
 
-        var enrollment = Enrollment.Create(studentId, section.Id, now);
-        await repository.AddAsync(enrollment, ct);
+        var existing = await repository.GetByStudentAndSectionAsync(studentId, section.Id, ct);
+        Enrollment enrollment;
+        if (existing is not null)
+        {
+            existing.ReRegister(now);
+            enrollment = existing;
+        }
+        else
+        {
+            enrollment = Enrollment.Create(studentId, section.Id, now);
+            await repository.AddAsync(enrollment, ct);
+        }
+
         await repository.SaveChangesAsync(ct);
 
         return ToDto(enrollment);
@@ -55,17 +66,21 @@ public class EnrollCommandHandler(
 
 public record CancelEnrollmentCommand(Guid EnrollmentId, Guid RequestingUserId, bool IsAdmin);
 
-public class CancelEnrollmentCommandHandler(IEnrollmentRepository repository)
+public class CancelEnrollmentCommandHandler(
+    IEnrollmentRepository repository,
+    TimeProvider? timeProvider = null)
 {
+    private readonly TimeProvider _timeProvider = timeProvider ?? TimeProvider.System;
+
     public async Task HandleAsync(CancelEnrollmentCommand command, CancellationToken ct = default)
     {
         var enrollment = await repository.GetByIdAsync(command.EnrollmentId, ct)
             ?? throw new KeyNotFoundException($"Enrollment '{command.EnrollmentId}' was not found.");
 
         if (!command.IsAdmin && enrollment.StudentId != command.RequestingUserId)
-            throw new UnauthorizedAccessException("The student can only cancel their own enrollment.");
+            throw new ForbiddenException("The student can only cancel their own enrollment.");
 
-        enrollment.Cancel(DateTime.UtcNow);
+        enrollment.Cancel(_timeProvider.GetUtcNow().UtcDateTime);
         await repository.SaveChangesAsync(ct);
     }
 }
