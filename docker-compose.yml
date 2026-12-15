@@ -13,6 +13,7 @@ services:
       JwtSettings__Secret: "${JwtSettings__Secret:-coursereg-dev-secret-key-change-in-production-32bytes!}"
       JwtSettings__Issuer: "CourseReg"
       JwtSettings__Audience: "CourseReg"
+      QrSettings__Secret: "${QrSettings__Secret:-coursereg-dev-qr-signing-secret-key-at-least-32-bytes!}"
     depends_on:
       postgres:
         condition: service_healthy
@@ -24,6 +25,8 @@ services:
 
   postgres:
     image: postgres:16-alpine
+    ports:
+      - "5432:5432"
     environment:
       POSTGRES_DB: coursereg
       POSTGRES_USER: postgres
