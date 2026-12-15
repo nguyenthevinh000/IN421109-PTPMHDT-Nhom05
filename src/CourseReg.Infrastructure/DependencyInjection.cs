@@ -1,4 +1,5 @@
 using CourseReg.Application.Auth;
+using CourseReg.Application.Courses;
 using CourseReg.Application.Stats;
 using CourseReg.Application.Students;
 using CourseReg.Infrastructure.Auth;
@@ -45,6 +46,7 @@ public static class DependencyInjection
         services.AddScoped<IUserAccountStore, UserAccountStore>();
         services.AddScoped<IRefreshTokenStore, RefreshTokenStore>();
         services.AddScoped<IStudentStore, StudentStore>();
+        services.AddScoped<CourseReg.Domain.Repositories.ICourseRepository, CourseRepository>();
         services.AddScoped<IEnrollmentStatsStore, EnrollmentStatsStore>();
         services.AddScoped<RegisterCommandHandler>();
         services.AddScoped<LoginCommandHandler>();
@@ -52,6 +54,12 @@ public static class DependencyInjection
         services.AddScoped<GetStudentsQueryHandler>();
         services.AddScoped<GetStudentByIdQueryHandler>();
         services.AddScoped<CreateStudentCommandHandler>();
+        services.AddScoped<GetCoursesQueryHandler>();
+        services.AddScoped<GetCourseByIdQueryHandler>();
+        services.AddScoped<CreateCourseCommandHandler>();
+        services.AddScoped<UpdateCourseCommandHandler>();
+        services.AddScoped<DeleteCourseCommandHandler>();
+        services.AddScoped<AddPrerequisiteCommandHandler>();
         services.AddScoped<GetSectionStatsQueryHandler>();
         services.AddScoped<GetCourseStatsQueryHandler>();
 
