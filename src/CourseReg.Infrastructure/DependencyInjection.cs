@@ -4,6 +4,7 @@ using CourseReg.Application.Students;
 using CourseReg.Domain.Repositories;
 using CourseReg.Domain.Rules;
 using CourseReg.Infrastructure.Auth;
+using CourseReg.Infrastructure.Enrollments;
 using CourseReg.Infrastructure.Persistence;
 using CourseReg.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Identity;
@@ -32,10 +33,12 @@ public static class DependencyInjection
         });
 
         services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
+        services.Configure<QrSettings>(configuration.GetSection(QrSettings.SectionName));
 
         services.AddSingleton<IAppPasswordHasher, Argon2PasswordHasher>();
         services.AddSingleton<IPasswordHasher<AppUser>, IdentityArgon2Hasher>();
         services.AddSingleton<IJwtTokenService, JwtTokenService>();
+        services.AddSingleton<IQrTokenService, QrTokenService>();
 
         services.AddIdentityCore<AppUser>(options =>
             {
@@ -64,6 +67,8 @@ public static class DependencyInjection
         services.AddScoped<CancelEnrollmentCommandHandler>();
         services.AddScoped<GetMyEnrollmentsQueryHandler>();
         services.AddScoped<GetSectionEnrollmentsQueryHandler>();
+        services.AddScoped<GetEnrollmentQrQueryHandler>();
+        services.AddScoped<VerifyEnrollmentQrCommandHandler>();
 
         return services;
     }

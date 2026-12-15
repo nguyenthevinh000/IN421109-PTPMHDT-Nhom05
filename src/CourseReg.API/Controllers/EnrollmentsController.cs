@@ -13,7 +13,9 @@ public class EnrollmentsController(
     EnrollCommandHandler enrollHandler,
     CancelEnrollmentCommandHandler cancelHandler,
     GetMyEnrollmentsQueryHandler myEnrollmentsHandler,
-    GetSectionEnrollmentsQueryHandler sectionEnrollmentsHandler) : ControllerBase
+    GetSectionEnrollmentsQueryHandler sectionEnrollmentsHandler,
+    GetEnrollmentQrQueryHandler getQrHandler,
+    VerifyEnrollmentQrCommandHandler verifyQrHandler) : ControllerBase
 {
     [HttpPost("enrollments")]
     [Authorize(Policy = Policies.StudentOnly)]
@@ -60,6 +62,34 @@ public class EnrollmentsController(
     public async Task<ActionResult<IReadOnlyList<EnrollmentDto>>> GetForSection(Guid id, CancellationToken ct = default)
     {
         var result = await sectionEnrollmentsHandler.HandleAsync(id, ct);
+        return Ok(result);
+    }
+
+    [HttpGet("enrollments/{id:guid}/qr")]
+    [Authorize]
+    [ProducesResponseType<EnrollmentQrDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<EnrollmentQrDto>> GetQr(Guid id, CancellationToken ct = default)
+    {
+        var userId = GetStudentId();
+        var isAdmin = User.IsInRole(AppRoles.Admin);
+        var result = await getQrHandler.HandleAsync(new GetEnrollmentQrQuery(id, userId, isAdmin), ct);
+        return Ok(result);
+    }
+
+    [HttpPost("enrollments/verify-qr")]
+    [Authorize]
+    [ProducesResponseType<VerifiedEnrollmentQrDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<VerifiedEnrollmentQrDto>> VerifyQr(
+        [FromBody] VerifyEnrollmentQrCommand command,
+        CancellationToken ct = default)
+    {
+        var result = await verifyQrHandler.HandleAsync(command, ct);
         return Ok(result);
     }
 
