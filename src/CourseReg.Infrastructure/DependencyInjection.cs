@@ -1,5 +1,6 @@
 using CourseReg.Application.Auth;
 using CourseReg.Application.Students;
+using CourseReg.Application.Timetables;
 using CourseReg.Infrastructure.Auth;
 using CourseReg.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -43,12 +44,14 @@ public static class DependencyInjection
         services.AddScoped<IUserAccountStore, UserAccountStore>();
         services.AddScoped<IRefreshTokenStore, RefreshTokenStore>();
         services.AddScoped<IStudentStore, StudentStore>();
+        services.AddScoped<ITimetableExportRepository, TimetableExportRepository>();
         services.AddScoped<RegisterCommandHandler>();
         services.AddScoped<LoginCommandHandler>();
         services.AddScoped<RefreshCommandHandler>();
         services.AddScoped<GetStudentsQueryHandler>();
         services.AddScoped<GetStudentByIdQueryHandler>();
         services.AddScoped<CreateStudentCommandHandler>();
+        services.AddScoped<TimetableExportService>();
 
         return services;
     }
