@@ -26,4 +26,16 @@ public class RegistrationPeriod
             EndsAt = endsAt
         };
     }
+
+    public void Update(string name, DateTime startsAt, DateTime endsAt)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new DomainException("Registration period name is required.");
+        if (endsAt <= startsAt)
+            throw new DomainException("Registration period end time must be after start time.");
+
+        Name = name.Trim();
+        StartsAt = startsAt;
+        EndsAt = endsAt;
+    }
 }
