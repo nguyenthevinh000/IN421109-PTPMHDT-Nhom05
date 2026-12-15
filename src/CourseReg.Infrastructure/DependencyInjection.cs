@@ -1,7 +1,10 @@
 using CourseReg.Application.Auth;
 using CourseReg.Application.Courses;
+using CourseReg.Application.CourseSections;
+using CourseReg.Application.RegistrationPeriods;
 using CourseReg.Application.Stats;
 using CourseReg.Application.Students;
+using CourseReg.Domain.Repositories;
 using CourseReg.Infrastructure.Auth;
 using CourseReg.Infrastructure.Persistence;
 using CourseReg.Infrastructure.Stats;
@@ -46,7 +49,9 @@ public static class DependencyInjection
         services.AddScoped<IUserAccountStore, UserAccountStore>();
         services.AddScoped<IRefreshTokenStore, RefreshTokenStore>();
         services.AddScoped<IStudentStore, StudentStore>();
-        services.AddScoped<CourseReg.Domain.Repositories.ICourseRepository, CourseRepository>();
+        services.AddScoped<ICourseRepository, CourseRepository>();
+        services.AddScoped<IRegistrationPeriodRepository, RegistrationPeriodRepository>();
+        services.AddScoped<ICourseSectionRepository, CourseSectionRepository>();
         services.AddScoped<IEnrollmentStatsStore, EnrollmentStatsStore>();
         services.AddScoped<RegisterCommandHandler>();
         services.AddScoped<LoginCommandHandler>();
@@ -60,6 +65,16 @@ public static class DependencyInjection
         services.AddScoped<UpdateCourseCommandHandler>();
         services.AddScoped<DeleteCourseCommandHandler>();
         services.AddScoped<AddPrerequisiteCommandHandler>();
+        services.AddScoped<GetRegistrationPeriodsQueryHandler>();
+        services.AddScoped<GetRegistrationPeriodByIdQueryHandler>();
+        services.AddScoped<CreateRegistrationPeriodCommandHandler>();
+        services.AddScoped<UpdateRegistrationPeriodCommandHandler>();
+        services.AddScoped<DeleteRegistrationPeriodCommandHandler>();
+        services.AddScoped<GetCourseSectionsQueryHandler>();
+        services.AddScoped<GetCourseSectionByIdQueryHandler>();
+        services.AddScoped<CreateCourseSectionCommandHandler>();
+        services.AddScoped<UpdateCourseSectionCommandHandler>();
+        services.AddScoped<DeleteCourseSectionCommandHandler>();
         services.AddScoped<GetSectionStatsQueryHandler>();
         services.AddScoped<GetCourseStatsQueryHandler>();
 
