@@ -28,4 +28,21 @@ public class Enrollment
             CreatedAt = now
         };
     }
+
+    public void Cancel(DateTime now)
+    {
+        if (Status == EnrollmentStatus.Cancelled)
+            throw new DomainException("Enrollment is already cancelled.");
+
+        Status = EnrollmentStatus.Cancelled;
+    }
+
+    public void ReRegister(DateTime now)
+    {
+        if (Status != EnrollmentStatus.Cancelled)
+            throw new DomainException("Only cancelled enrollments can be re-registered.");
+
+        Status = EnrollmentStatus.Registered;
+        CreatedAt = now;
+    }
 }

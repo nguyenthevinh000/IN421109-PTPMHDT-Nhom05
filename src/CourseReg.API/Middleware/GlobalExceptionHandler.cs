@@ -15,6 +15,7 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
         {
             DomainException => (StatusCodes.Status400BadRequest, "Domain rule violation", exception.Message),
             UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Unauthorized", exception.Message),
+            ForbiddenException => (StatusCodes.Status403Forbidden, "Forbidden", exception.Message),
             KeyNotFoundException => (StatusCodes.Status404NotFound, "Resource not found", exception.Message),
             _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred", "An internal error occurred. Please try again later.")
         };
@@ -35,8 +36,8 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
         httpContext.Response.StatusCode = statusCode;
         await httpContext.Response.WriteAsJsonAsync(
             problem,
-            contentType: "application/problem+json",
             options: null,
+            contentType: "application/problem+json",
             cancellationToken: cancellationToken);
         return true;
     }

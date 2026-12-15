@@ -1,13 +1,16 @@
 using CourseReg.Application.Auth;
 using CourseReg.Application.Courses;
 using CourseReg.Application.CourseSections;
+using CourseReg.Application.Enrollments;
 using CourseReg.Application.RegistrationPeriods;
 using CourseReg.Application.Stats;
 using CourseReg.Application.Students;
 using CourseReg.Application.Timetables;
 using CourseReg.Domain.Repositories;
+using CourseReg.Domain.Rules;
 using CourseReg.Infrastructure.Auth;
 using CourseReg.Infrastructure.Persistence;
+using CourseReg.Infrastructure.Repositories;
 using CourseReg.Infrastructure.Stats;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -53,8 +56,17 @@ public static class DependencyInjection
         services.AddScoped<ICourseRepository, CourseRepository>();
         services.AddScoped<IRegistrationPeriodRepository, RegistrationPeriodRepository>();
         services.AddScoped<ICourseSectionRepository, CourseSectionRepository>();
+        services.AddScoped<IEnrollmentRepository, EnrollmentRepository>();
         services.AddScoped<IEnrollmentStatsStore, EnrollmentStatsStore>();
         services.AddScoped<ITimetableExportRepository, TimetableExportRepository>();
+
+        services.AddSingleton<IEnrollmentRule, RegistrationPeriodOpenRule>();
+        services.AddSingleton<IEnrollmentRule, SectionCapacityRule>();
+        services.AddSingleton<IEnrollmentRule, ScheduleConflictRule>();
+        services.AddSingleton<IEnrollmentRule, PrerequisiteRule>();
+        services.AddSingleton<IEnrollmentRule, DuplicateCourseRule>();
+        services.AddSingleton(TimeProvider.System);
+
         services.AddScoped<RegisterCommandHandler>();
         services.AddScoped<LoginCommandHandler>();
         services.AddScoped<RefreshCommandHandler>();
@@ -77,6 +89,10 @@ public static class DependencyInjection
         services.AddScoped<CreateCourseSectionCommandHandler>();
         services.AddScoped<UpdateCourseSectionCommandHandler>();
         services.AddScoped<DeleteCourseSectionCommandHandler>();
+        services.AddScoped<EnrollCommandHandler>();
+        services.AddScoped<CancelEnrollmentCommandHandler>();
+        services.AddScoped<GetMyEnrollmentsQueryHandler>();
+        services.AddScoped<GetSectionEnrollmentsQueryHandler>();
         services.AddScoped<GetSectionStatsQueryHandler>();
         services.AddScoped<GetCourseStatsQueryHandler>();
         services.AddScoped<TimetableExportService>();
