@@ -1,4 +1,5 @@
 using CourseReg.Domain.Entities;
+using CourseReg.Domain.Events;
 using CourseReg.Domain.Exceptions;
 using CourseReg.Domain.Repositories;
 using CourseReg.Domain.Rules;
@@ -39,19 +40,23 @@ public class EnrollCommandHandler(
             await repository.IsAlreadyRegisteredForCourseAsync(studentId, course.Id, period.Id, ct),
             now);
 
-        foreach (var rule in rules)
+        foreach (var rule in rules.Where(r => r.AppliesToWaitlist))
             rule.Validate(context);
+
+        var targetStatus = context.RegisteredCount >= section.Capacity
+            ? EnrollmentStatus.Waitlisted
+            : EnrollmentStatus.Registered;
 
         var existing = await repository.GetByStudentAndSectionAsync(studentId, section.Id, ct);
         Enrollment enrollment;
         if (existing is not null)
         {
-            existing.ReRegister(now);
+            existing.ReRegister(now, targetStatus);
             enrollment = existing;
         }
         else
         {
-            enrollment = Enrollment.Create(studentId, section.Id, now);
+            enrollment = Enrollment.Create(studentId, section.Id, now, targetStatus);
             await repository.AddAsync(enrollment, ct);
         }
 
@@ -68,6 +73,7 @@ public record CancelEnrollmentCommand(Guid EnrollmentId, Guid RequestingUserId, 
 
 public class CancelEnrollmentCommandHandler(
     IEnrollmentRepository repository,
+    IDomainEventDispatcher? eventDispatcher = null,
     TimeProvider? timeProvider = null)
 {
     private readonly TimeProvider _timeProvider = timeProvider ?? TimeProvider.System;
@@ -82,6 +88,17 @@ public class CancelEnrollmentCommandHandler(
 
         enrollment.Cancel(_timeProvider.GetUtcNow().UtcDateTime);
         await repository.SaveChangesAsync(ct);
+
+        if (eventDispatcher is not null)
+        {
+            foreach (var domainEvent in enrollment.DomainEvents.ToList())
+            {
+                if (domainEvent is EnrollmentCancelledEvent cancelledEvent)
+                    await eventDispatcher.DispatchAsync(cancelledEvent, ct);
+            }
+        }
+
+        enrollment.ClearDomainEvents();
     }
 }
 

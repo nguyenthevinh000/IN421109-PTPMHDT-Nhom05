@@ -103,18 +103,35 @@ public class EnrollmentHandlersTests
     }
 
     [Fact]
-    public async Task Enroll_SectionFull_ThrowsDomainExceptionAndDoesNotSave()
+    public async Task Enroll_SectionFull_CreatesWaitlistedEnrollmentAndSaves()
     {
         var now = new DateTime(2026, 12, 15, 10, 0, 0, DateTimeKind.Utc);
         var studentId = Guid.NewGuid();
         var (_, _, section) = SetupValidRepository(studentId, now, capacity: 2, registeredCount: 2);
 
         var handler = CreateEnrollHandler(now);
+        var result = await handler.HandleAsync(studentId, new EnrollCommand(section.Id));
+
+        result.Status.Should().Be(EnrollmentStatus.Waitlisted);
+        _repository.Verify(x => x.AddAsync(
+            It.Is<Enrollment>(e => e.Id == result.Id && e.Status == EnrollmentStatus.Waitlisted),
+            It.IsAny<CancellationToken>()), Times.Once);
+        _repository.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task Enroll_SectionFullWithScheduleConflict_ThrowsDomainExceptionAndDoesNotWaitlist()
+    {
+        var now = new DateTime(2026, 12, 15, 10, 0, 0, DateTimeKind.Utc);
+        var studentId = Guid.NewGuid();
+        var (_, _, section) = SetupValidRepository(studentId, now, capacity: 1, registeredCount: 1, hasConflict: true);
+
+        var handler = CreateEnrollHandler(now);
 
         await FluentActions.Invoking(() => handler.HandleAsync(studentId, new EnrollCommand(section.Id)))
-            .Should().ThrowAsync<DomainException>()
-            .WithMessage("*full*");
+            .Should().ThrowAsync<DomainException>();
 
+        _repository.Verify(x => x.AddAsync(It.IsAny<Enrollment>(), It.IsAny<CancellationToken>()), Times.Never);
         _repository.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 

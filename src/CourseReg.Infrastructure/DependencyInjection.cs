@@ -6,6 +6,7 @@ using CourseReg.Application.RegistrationPeriods;
 using CourseReg.Application.Stats;
 using CourseReg.Application.Students;
 using CourseReg.Application.Timetables;
+using CourseReg.Domain.Events;
 using CourseReg.Domain.Repositories;
 using CourseReg.Domain.Rules;
 using CourseReg.Infrastructure.Auth;
@@ -98,6 +99,8 @@ public static class DependencyInjection
         services.AddScoped<GetSectionEnrollmentsQueryHandler>();
         services.AddScoped<GetEnrollmentQrQueryHandler>();
         services.AddScoped<VerifyEnrollmentQrCommandHandler>();
+        services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
+        services.AddScoped<IDomainEventHandler<EnrollmentCancelledEvent>, WaitlistService>();
         services.AddScoped<GetSectionStatsQueryHandler>();
         services.AddScoped<GetCourseStatsQueryHandler>();
         services.AddScoped<TimetableExportService>();
