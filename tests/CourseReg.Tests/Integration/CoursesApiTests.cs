@@ -18,6 +18,8 @@ public class CoursesApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     public async Task Admin_CreatesReadsUpdatesManagesPrerequisitesAndDeletesCourses()
     {
         var token = await LoginAsync(DbSeeder.DefaultAdminEmail, DbSeeder.DefaultAdminPassword);
+        var beforeList = await _client.GetFromJsonAsync<PagedResult<CourseDto>>("/api/courses?page=1&pageSize=1");
+        var initialTotal = beforeList!.TotalCount;
         var firstCode = $"INT{Guid.NewGuid():N}"[..8].ToUpperInvariant();
         var prerequisiteCode = $"PRE{Guid.NewGuid():N}"[..8].ToUpperInvariant();
 
@@ -43,7 +45,7 @@ public class CoursesApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         page!.Items.Should().ContainSingle();
         page.Page.Should().Be(1);
         page.PageSize.Should().Be(1);
-        page.TotalCount.Should().Be(2);
+        page.TotalCount.Should().Be(initialTotal + 2);
 
         var duplicateResponse = await SendAsAdminAsync(
             HttpMethod.Post,
