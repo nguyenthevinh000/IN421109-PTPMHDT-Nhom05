@@ -114,7 +114,7 @@ public class EnrollmentsApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task StudentCannotEnrollWhenSectionIsFull_Returns400ProblemDetails()
+    public async Task StudentEnrollingWhenSectionIsFull_GetsWaitlistedStatus()
     {
         Guid sectionId;
         using (var scope = factory.Services.CreateScope())
@@ -135,11 +135,14 @@ public class EnrollmentsApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var token1 = await LoginAsync("0024417794@student.dthu.edu.vn", DbSeeder.DefaultStudentPassword);
         var first = await PostEnrollAsync(token1, sectionId);
         first.StatusCode.Should().Be(HttpStatusCode.Created);
+        var firstDto = await first.Content.ReadFromJsonAsync<EnrollmentDto>();
+        firstDto!.Status.Should().Be(EnrollmentStatus.Registered);
 
         var token2 = await LoginAsync("0024417865@student.dthu.edu.vn", DbSeeder.DefaultStudentPassword);
         var second = await PostEnrollAsync(token2, sectionId);
-        second.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        second.Content.Headers.ContentType?.MediaType.Should().Be("application/problem+json");
+        second.StatusCode.Should().Be(HttpStatusCode.Created);
+        var secondDto = await second.Content.ReadFromJsonAsync<EnrollmentDto>();
+        secondDto!.Status.Should().Be(EnrollmentStatus.Waitlisted);
     }
 
     [Fact]
