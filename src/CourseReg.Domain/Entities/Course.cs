@@ -26,11 +26,27 @@ public class Course
         return new Course
         {
             Id = Guid.NewGuid(),
-            Code = code.Trim().ToUpperInvariant(),
+            Code = NormalizeCode(code),
             Name = name.Trim(),
             Credits = credits
         };
     }
+
+    public void Update(string code, string name, int credits)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+            throw new DomainException("Course code is required.");
+        if (string.IsNullOrWhiteSpace(name))
+            throw new DomainException("Course name is required.");
+        if (credits is < 1 or > 10)
+            throw new DomainException("Course credits must be between 1 and 10.");
+
+        Code = NormalizeCode(code);
+        Name = name.Trim();
+        Credits = credits;
+    }
+
+    public static string NormalizeCode(string? code) => code?.Trim().ToUpperInvariant() ?? string.Empty;
 
     public void AddPrerequisite(Guid prerequisiteCourseId)
     {

@@ -1,10 +1,13 @@
 using CourseReg.Application.Auth;
+using CourseReg.Application.Courses;
 using CourseReg.Application.CourseSections;
 using CourseReg.Application.RegistrationPeriods;
+using CourseReg.Application.Stats;
 using CourseReg.Application.Students;
+using CourseReg.Domain.Repositories;
 using CourseReg.Infrastructure.Auth;
 using CourseReg.Infrastructure.Persistence;
-using CourseReg.Domain.Repositories;
+using CourseReg.Infrastructure.Stats;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -46,14 +49,22 @@ public static class DependencyInjection
         services.AddScoped<IUserAccountStore, UserAccountStore>();
         services.AddScoped<IRefreshTokenStore, RefreshTokenStore>();
         services.AddScoped<IStudentStore, StudentStore>();
+        services.AddScoped<ICourseRepository, CourseRepository>();
         services.AddScoped<IRegistrationPeriodRepository, RegistrationPeriodRepository>();
         services.AddScoped<ICourseSectionRepository, CourseSectionRepository>();
+        services.AddScoped<IEnrollmentStatsStore, EnrollmentStatsStore>();
         services.AddScoped<RegisterCommandHandler>();
         services.AddScoped<LoginCommandHandler>();
         services.AddScoped<RefreshCommandHandler>();
         services.AddScoped<GetStudentsQueryHandler>();
         services.AddScoped<GetStudentByIdQueryHandler>();
         services.AddScoped<CreateStudentCommandHandler>();
+        services.AddScoped<GetCoursesQueryHandler>();
+        services.AddScoped<GetCourseByIdQueryHandler>();
+        services.AddScoped<CreateCourseCommandHandler>();
+        services.AddScoped<UpdateCourseCommandHandler>();
+        services.AddScoped<DeleteCourseCommandHandler>();
+        services.AddScoped<AddPrerequisiteCommandHandler>();
         services.AddScoped<GetRegistrationPeriodsQueryHandler>();
         services.AddScoped<GetRegistrationPeriodByIdQueryHandler>();
         services.AddScoped<CreateRegistrationPeriodCommandHandler>();
@@ -64,6 +75,8 @@ public static class DependencyInjection
         services.AddScoped<CreateCourseSectionCommandHandler>();
         services.AddScoped<UpdateCourseSectionCommandHandler>();
         services.AddScoped<DeleteCourseSectionCommandHandler>();
+        services.AddScoped<GetSectionStatsQueryHandler>();
+        services.AddScoped<GetCourseStatsQueryHandler>();
 
         return services;
     }
