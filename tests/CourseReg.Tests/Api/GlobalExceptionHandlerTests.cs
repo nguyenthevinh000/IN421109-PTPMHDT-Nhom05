@@ -41,6 +41,20 @@ public class GlobalExceptionHandlerTests
     }
 
     [Fact]
+    public async Task ForbiddenException_Returns403ProblemDetails()
+    {
+        var context = CreateContext("/api/enrollments/123");
+
+        var handled = await _handler.TryHandleAsync(context, new ForbiddenException("Access denied."), CancellationToken.None);
+
+        handled.Should().BeTrue();
+        context.Response.StatusCode.Should().Be(StatusCodes.Status403Forbidden);
+        var problem = await ReadProblemAsync(context);
+        problem.Status.Should().Be(403);
+        problem.Detail.Should().Be("Access denied.");
+    }
+
+    [Fact]
     public async Task UnexpectedException_Returns500WithoutLeakingInternalMessage()
     {
         var context = CreateContext("/api/courses");

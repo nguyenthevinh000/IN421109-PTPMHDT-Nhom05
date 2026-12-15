@@ -89,6 +89,67 @@ public class EnrollmentRuleTests
         act.Should().NotThrow();
     }
 
+    [Fact]
+    public void ScheduleConflictChecker_OverlappingSameDaySlots_ReturnsTrue()
+    {
+        var courseId = Guid.NewGuid();
+        var periodId = Guid.NewGuid();
+        var target = CourseSection.Create(courseId, periodId, "CS101-01", "Lecturer A", 30);
+        target.AddSlot(ScheduleSlot.Create(DayOfWeek.Monday, 1, 3, "A101"));
+
+        var existing = CourseSection.Create(Guid.NewGuid(), periodId, "CS102-01", "Lecturer B", 30);
+        existing.AddSlot(ScheduleSlot.Create(DayOfWeek.Monday, 3, 5, "B202"));
+
+        ScheduleConflictChecker.HasConflict(target, [existing]).Should().BeTrue();
+    }
+
+    [Fact]
+    public void ScheduleConflictChecker_AdjacentOrDifferentDaySlots_ReturnsFalse()
+    {
+        var periodId = Guid.NewGuid();
+        var target = CourseSection.Create(Guid.NewGuid(), periodId, "CS101-01", "Lecturer A", 30);
+        target.AddSlot(ScheduleSlot.Create(DayOfWeek.Monday, 1, 3, "A101"));
+
+        var sameDayAfter = CourseSection.Create(Guid.NewGuid(), periodId, "CS102-01", "Lecturer B", 30);
+        sameDayAfter.AddSlot(ScheduleSlot.Create(DayOfWeek.Monday, 4, 6, "A102"));
+
+        var otherDay = CourseSection.Create(Guid.NewGuid(), periodId, "CS103-01", "Lecturer C", 30);
+        otherDay.AddSlot(ScheduleSlot.Create(DayOfWeek.Tuesday, 1, 3, "A103"));
+
+        ScheduleConflictChecker.HasConflict(target, [sameDayAfter, otherDay]).Should().BeFalse();
+    }
+
+    [Fact]
+    public void PrerequisiteChecker_ChecksMinimumPassingScoreAndMissingCourses()
+    {
+        var studentId = Guid.NewGuid();
+        var prereq1 = Course.Create("CS100", "Intro", 3);
+        var prereq2 = Course.Create("MA101", "Calculus", 3);
+        var target = Course.Create("CS201", "Data Structures", 3);
+        target.AddPrerequisite(prereq1.Id);
+        target.AddPrerequisite(prereq2.Id);
+
+        var passedBoth = new[]
+        {
+            CompletedCourse.Create(studentId, prereq1.Id, 4.0m),
+            CompletedCourse.Create(studentId, prereq2.Id, 7.5m)
+        };
+        PrerequisiteChecker.AreMet(target, passedBoth).Should().BeTrue();
+
+        var failedOne = new[]
+        {
+            CompletedCourse.Create(studentId, prereq1.Id, 3.9m),
+            CompletedCourse.Create(studentId, prereq2.Id, 8.0m)
+        };
+        PrerequisiteChecker.AreMet(target, failedOne).Should().BeFalse();
+
+        var missingOne = new[]
+        {
+            CompletedCourse.Create(studentId, prereq1.Id, 8.0m)
+        };
+        PrerequisiteChecker.AreMet(target, missingOne).Should().BeFalse();
+    }
+
     private static EnrollmentRuleContext CreateContext(RegistrationPeriod period, DateTime now)
     {
         var course = Course.Create("CS101", "Introduction to Computing", 3);
