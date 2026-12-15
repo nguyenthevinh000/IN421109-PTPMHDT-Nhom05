@@ -1,6 +1,7 @@
 using CourseReg.Application.Auth;
 using CourseReg.Application.Enrollments;
 using CourseReg.Application.Students;
+using CourseReg.Domain.Events;
 using CourseReg.Domain.Repositories;
 using CourseReg.Domain.Rules;
 using CourseReg.Infrastructure.Auth;
@@ -69,6 +70,8 @@ public static class DependencyInjection
         services.AddScoped<GetSectionEnrollmentsQueryHandler>();
         services.AddScoped<GetEnrollmentQrQueryHandler>();
         services.AddScoped<VerifyEnrollmentQrCommandHandler>();
+        services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
+        services.AddScoped<IDomainEventHandler<EnrollmentCancelledEvent>, WaitlistService>();
 
         return services;
     }

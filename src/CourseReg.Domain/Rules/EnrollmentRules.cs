@@ -16,6 +16,7 @@ public record EnrollmentRuleContext(
 
 public interface IEnrollmentRule
 {
+    bool AppliesToWaitlist => true;
     void Validate(EnrollmentRuleContext context);
 }
 
@@ -30,6 +31,8 @@ public class RegistrationPeriodOpenRule : IEnrollmentRule
 
 public class SectionCapacityRule : IEnrollmentRule
 {
+    public bool AppliesToWaitlist => false;
+
     public void Validate(EnrollmentRuleContext context)
     {
         if (context.RegisteredCount >= context.Section.Capacity)

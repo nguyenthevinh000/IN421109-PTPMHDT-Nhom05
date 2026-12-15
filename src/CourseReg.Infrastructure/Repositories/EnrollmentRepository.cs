@@ -31,7 +31,7 @@ public class EnrollmentRepository(CourseRegDbContext dbContext) : IEnrollmentRep
 
         var enrolledSectionIds = await dbContext.Enrollments
             .Where(x => x.StudentId == studentId
-                && x.Status == EnrollmentStatus.Registered)
+                && (x.Status == EnrollmentStatus.Registered || x.Status == EnrollmentStatus.Waitlisted))
             .Join(dbContext.CourseSections.Where(x => x.RegistrationPeriodId == periodId),
                 x => x.CourseSectionId,
                 x => x.Id,
@@ -72,7 +72,7 @@ public class EnrollmentRepository(CourseRegDbContext dbContext) : IEnrollmentRep
     public Task<bool> IsAlreadyRegisteredForCourseAsync(Guid studentId, Guid courseId, Guid periodId, CancellationToken ct = default)
         => dbContext.Enrollments
             .Where(x => x.StudentId == studentId
-                && x.Status == EnrollmentStatus.Registered
+                && (x.Status == EnrollmentStatus.Registered || x.Status == EnrollmentStatus.Waitlisted)
                 && x.CourseSectionId != Guid.Empty)
             .Join(dbContext.CourseSections.Where(x => x.CourseId == courseId && x.RegistrationPeriodId == periodId),
                 x => x.CourseSectionId,
@@ -86,6 +86,13 @@ public class EnrollmentRepository(CourseRegDbContext dbContext) : IEnrollmentRep
     public Task<Enrollment?> GetByStudentAndSectionAsync(Guid studentId, Guid sectionId, CancellationToken ct = default)
         => dbContext.Enrollments.FirstOrDefaultAsync(
             x => x.StudentId == studentId && x.CourseSectionId == sectionId, ct);
+
+    public Task<Enrollment?> GetEarliestWaitlistedAsync(Guid sectionId, CancellationToken ct = default)
+        => dbContext.Enrollments
+            .Where(x => x.CourseSectionId == sectionId && x.Status == EnrollmentStatus.Waitlisted)
+            .OrderBy(x => x.CreatedAt)
+            .ThenBy(x => x.Id)
+            .FirstOrDefaultAsync(ct);
 
     public async Task<IReadOnlyList<Enrollment>> GetByStudentAsync(Guid studentId, CancellationToken ct = default)
         => await dbContext.Enrollments
