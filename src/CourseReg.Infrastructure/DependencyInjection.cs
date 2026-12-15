@@ -4,6 +4,7 @@ using CourseReg.Application.CourseSections;
 using CourseReg.Application.RegistrationPeriods;
 using CourseReg.Application.Stats;
 using CourseReg.Application.Students;
+using CourseReg.Application.Timetables;
 using CourseReg.Domain.Repositories;
 using CourseReg.Infrastructure.Auth;
 using CourseReg.Infrastructure.Persistence;
@@ -53,6 +54,7 @@ public static class DependencyInjection
         services.AddScoped<IRegistrationPeriodRepository, RegistrationPeriodRepository>();
         services.AddScoped<ICourseSectionRepository, CourseSectionRepository>();
         services.AddScoped<IEnrollmentStatsStore, EnrollmentStatsStore>();
+        services.AddScoped<ITimetableExportRepository, TimetableExportRepository>();
         services.AddScoped<RegisterCommandHandler>();
         services.AddScoped<LoginCommandHandler>();
         services.AddScoped<RefreshCommandHandler>();
@@ -77,6 +79,7 @@ public static class DependencyInjection
         services.AddScoped<DeleteCourseSectionCommandHandler>();
         services.AddScoped<GetSectionStatsQueryHandler>();
         services.AddScoped<GetCourseStatsQueryHandler>();
+        services.AddScoped<TimetableExportService>();
 
         return services;
     }
