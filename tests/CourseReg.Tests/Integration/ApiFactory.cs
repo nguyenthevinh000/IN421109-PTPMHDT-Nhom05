@@ -17,5 +17,7 @@ public class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("JwtSettings:Audience", "CourseReg");
         builder.UseSetting("JwtSettings:ExpiryMinutes", "60");
         builder.UseSetting("JwtSettings:RefreshTokenDays", "7");
+        builder.UseSetting("QrSettings:Secret", "test-qr-secret-key-at-least-32-bytes-long-123456");
+        builder.UseSetting("QrSettings:ExpiryMinutes", "15");
     }
 }
