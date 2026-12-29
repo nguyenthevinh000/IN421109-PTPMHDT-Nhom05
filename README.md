@@ -21,6 +21,7 @@ Hệ thống xây dựng theo **Clean Architecture (4 lớp)** trên **.NET 10**
 - `src/CourseReg.Infrastructure`: EF Core + Npgsql (`CourseRegDbContext`), Fluent API, Migrations, ASP.NET Core Identity (`AppUser`), Argon2id, JWT, QR token.
 - `src/CourseReg.API`: REST Controllers, `GlobalExceptionHandler` (RFC 9457 ProblemDetails), Swagger UI, `/healthz`.
 - `tests/CourseReg.Tests`: Unit test (xUnit + Moq + FluentAssertions) và Integration test (`WebApplicationFactory`).
+- `DATABASE/` *(chưa sử dụng)*: Bản nháp SQL ban đầu lưu lại để tham khảo; CSDL thực tế của ứng dụng được tạo và nạp dữ liệu tự động qua EF Core Migrations và `DbSeeder.cs`.
 
 ## Chạy bằng Docker (khuyên dùng)
 Chỉ cần một lệnh (không cần thao tác thủ công, API tự đợi PostgreSQL sẵn sàng và tự chạy migration):
