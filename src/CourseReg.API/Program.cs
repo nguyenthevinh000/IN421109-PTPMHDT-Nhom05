@@ -28,7 +28,7 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "CourseReg API",
         Version = "v1",
-        Description = "IN4211 - Course Registration System (Group 05)"
+        Description = "IN4211 — Hệ thống Đăng ký Học phần (Nhóm 05)"
     });
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
@@ -37,7 +37,7 @@ builder.Services.AddSwaggerGen(options =>
         Scheme = "bearer",
         BearerFormat = "JWT",
         In = ParameterLocation.Header,
-        Description = "Paste JWT access token (without 'Bearer ' prefix)"
+        Description = "Dán JWT access token (không cần gõ chữ Bearer)"
     });
     options.AddSecurityRequirement(new OpenApiSecurityRequirement
     {
