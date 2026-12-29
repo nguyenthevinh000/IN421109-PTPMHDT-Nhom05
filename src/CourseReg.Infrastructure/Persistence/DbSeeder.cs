@@ -28,12 +28,12 @@ public static class DbSeeder
 
     private static readonly (string Code, string Name, int Credits)[] SampleCourses =
     [
-        ("IN4201", "Programming Fundamentals", 3),
-        ("IN4202", "Data Structures and Algorithms", 3),
-        ("IN4211", "Object-Oriented Software Development", 3),
-        ("IN4212", "Database Systems", 3),
-        ("IN4213", "Software Engineering", 3),
-        ("IN4214", "Web Application Development", 3)
+        ("IN4201", "Nhập môn lập trình", 3),
+        ("IN4202", "Cấu trúc dữ liệu và giải thuật", 3),
+        ("IN4211", "Phát triển phần mềm hướng đối tượng", 3),
+        ("IN4212", "Hệ quản trị cơ sở dữ liệu", 3),
+        ("IN4213", "Công nghệ phần mềm", 3),
+        ("IN4214", "Phát triển ứng dụng Web", 3)
     ];
 
     private static readonly (string CourseCode, string PrerequisiteCode)[] SamplePrerequisites =
@@ -114,8 +114,12 @@ public static class DbSeeder
         var coursesByCode = courses.ToDictionary(course => course.Code, StringComparer.OrdinalIgnoreCase);
         foreach (var (code, name, credits) in SampleCourses)
         {
-            if (coursesByCode.ContainsKey(code))
+            if (coursesByCode.TryGetValue(code, out var existing))
+            {
+                if (!string.Equals(existing.Name, name, StringComparison.Ordinal))
+                    existing.Update(code, name, credits);
                 continue;
+            }
 
             var course = Course.Create(code, name, credits);
             coursesByCode.Add(course.Code, course);
